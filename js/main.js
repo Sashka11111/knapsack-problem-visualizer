@@ -90,5 +90,4 @@ function resetSimulation() {
   clearUI()
 }
 
-// Initialize the application
 init()

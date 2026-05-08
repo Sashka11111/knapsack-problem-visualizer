@@ -73,7 +73,6 @@ export function updateStepUI(currentStepIdx, solver) {
     elements.bestWeight.innerText = step.currentBestWeight
     elements.bestItems.innerText = step.currentBestItems.map((i) => i + 1).join(', ')
 
-    // Візуальний ефект для результатів
     elements.bestValue.classList.remove('pulse')
     void elements.bestValue.offsetWidth
     elements.bestValue.classList.add('pulse')
