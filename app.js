@@ -53,6 +53,9 @@ function startSimulation() {
     solver = new DynamicProgrammingSolver(W, wArr, vArr)
     elements.tableContainer.style.display = 'block'
     renderTableStructure(W, wArr)
+  } else if (algo === 'greedy') {
+    solver = new GreedySolver(W, wArr, vArr)
+    elements.tableContainer.style.display = 'none'
   } else {
     solver = new RecursiveSolver(W, wArr, vArr)
     elements.tableContainer.style.display = 'block'
@@ -111,7 +114,10 @@ function updateStepUI() {
   elements.currWeight.style.color = step.isValid ? 'var(--text-main)' : 'var(--danger)'
 
   if (step.isNewBest) {
-    elements.statusText.innerHTML = `<span style="color:var(--success)">Знайдено новий рекорд: ${step.value}!</span>`
+    const recordMsg = step.status
+      ? `${step.status} — <span style="color:var(--success)">Новий рекорд!</span>`
+      : `<span style="color:var(--success)">Знайдено новий рекорд: ${step.value}!</span>`
+    elements.statusText.innerHTML = recordMsg
     elements.bestValue.innerText = step.currentBestValue
     elements.bestWeight.innerText = step.currentBestWeight
     elements.bestItems.innerText = step.currentBestItems.map((i) => i + 1).join(', ')
@@ -121,7 +127,7 @@ function updateStepUI() {
     void elements.bestValue.offsetWidth
     elements.bestValue.classList.add('pulse')
   } else {
-    elements.statusText.innerText = step.isValid ? 'Перевірка комбінації...' : 'Перевищення ваги!'
+    elements.statusText.innerText = step.status || (step.isValid ? 'Перевірка комбінації...' : 'Перевищення ваги!')
   }
 
   for (let j = 0; j < solver.n; j++) {
