@@ -49,8 +49,12 @@ function startSimulation() {
   if (algo === 'brute-force') {
     solver = new BruteForceSolver(W, wArr, vArr)
     elements.tableContainer.style.display = 'none'
-  } else {
+  } else if (algo === 'dynamic-programming') {
     solver = new DynamicProgrammingSolver(W, wArr, vArr)
+    elements.tableContainer.style.display = 'block'
+    renderTableStructure(W, wArr)
+  } else {
+    solver = new RecursiveSolver(W, wArr, vArr)
     elements.tableContainer.style.display = 'block'
     renderTableStructure(W, wArr)
   }
@@ -100,15 +104,12 @@ function updateStepUI() {
 
   const step = solver.steps[currentStepIdx]
 
-  // Оновлюємо лічильник комбінацій
   elements.currComboIdx.innerText = `${step.idx + 1} / ${solver.steps.length}`
   elements.currValue.innerText = step.value
   elements.currWeight.innerText = `${step.weight} / ${solver.W}`
 
-  // Виділяємо кольором вагу, якщо вона перевищує місткість
   elements.currWeight.style.color = step.isValid ? 'var(--text-main)' : 'var(--danger)'
 
-  // Оновлюємо статус
   if (step.isNewBest) {
     elements.statusText.innerHTML = `<span style="color:var(--success)">Знайдено новий рекорд: ${step.value}!</span>`
     elements.bestValue.innerText = step.currentBestValue
@@ -123,7 +124,6 @@ function updateStepUI() {
     elements.statusText.innerText = step.isValid ? 'Перевірка комбінації...' : 'Перевищення ваги!'
   }
 
-  // Оновлюємо картки предметів
   for (let j = 0; j < solver.n; j++) {
     const card = document.getElementById(`item-${j}`)
     if (step.items.includes(j)) {
@@ -135,23 +135,21 @@ function updateStepUI() {
     }
   }
 
-  // Оновлюємо таблицю DP
-  if (elements.algorithm.value === 'dynamic-programming') {
+  if (elements.algorithm.value === 'dynamic-programming' || elements.algorithm.value === 'recursive') {
     const oldCurrent = document.querySelectorAll('td.current-cell, td.involved-cell')
     oldCurrent.forEach((c) => c.classList.remove('current-cell', 'involved-cell'))
 
     const { i, w } = solver.steps[currentStepIdx].cell
     const currentCell = document.getElementById(`cell-${i}-${w}`)
-    
+
     if (currentCell) {
       currentCell.innerText = step.value
       currentCell.classList.add('current-cell')
-      
-      // Підсвічуємо клітинки, з яких взято значення (якщо це не перший рядок)
+
       if (i > 0) {
         const prevCellExclude = document.getElementById(`cell-${i - 1}-${w}`)
         if (prevCellExclude) prevCellExclude.classList.add('involved-cell')
-        
+
         const itemWeight = solver.weights[i - 1]
         if (w >= itemWeight) {
           const prevCellInclude = document.getElementById(`cell-${i - 1}-${w - itemWeight}`)
