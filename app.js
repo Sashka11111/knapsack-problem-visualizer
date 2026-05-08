@@ -17,6 +17,7 @@ const elements = {
   tableContainer: document.getElementById('table-container'),
   speed: document.getElementById('speed'),
   inputError: document.getElementById('input-error'),
+  algorithm: document.getElementById('algorithm'),
 }
 
 let solver = null
@@ -41,12 +42,18 @@ function startSimulation() {
     return
   }
   elements.inputError.innerText = ''
-
-  solver = new DynamicProgrammingSolver(W, wArr, vArr)
   currentStepIdx = -1
-
   renderInitialItems(wArr, vArr)
-  renderTableStructure(W, wArr)
+
+  const algo = elements.algorithm.value
+  if (algo === 'brute-force') {
+    solver = new BruteForceSolver(W, wArr, vArr)
+    elements.tableContainer.style.display = 'none'
+  } else {
+    solver = new DynamicProgrammingSolver(W, wArr, vArr)
+    elements.tableContainer.style.display = 'block'
+    renderTableStructure(W, wArr)
+  }
 
   elements.btnStep.disabled = false
   elements.btnPlay.disabled = false
@@ -129,29 +136,31 @@ function updateStepUI() {
   }
 
   // Оновлюємо таблицю DP
-  const oldCurrent = document.querySelectorAll('td.current-cell, td.involved-cell')
-  oldCurrent.forEach((c) => c.classList.remove('current-cell', 'involved-cell'))
+  if (elements.algorithm.value === 'dynamic-programming') {
+    const oldCurrent = document.querySelectorAll('td.current-cell, td.involved-cell')
+    oldCurrent.forEach((c) => c.classList.remove('current-cell', 'involved-cell'))
 
-  const { i, w } = solver.steps[currentStepIdx].cell
-  const currentCell = document.getElementById(`cell-${i}-${w}`)
-
-  if (currentCell) {
-    currentCell.innerText = step.value
-    currentCell.classList.add('current-cell')
-
-    // Підсвічуємо клітинки, з яких взято значення (якщо це не перший рядок)
-    if (i > 0) {
-      const prevCellExclude = document.getElementById(`cell-${i - 1}-${w}`)
-      if (prevCellExclude) prevCellExclude.classList.add('involved-cell')
-
-      const itemWeight = solver.weights[i - 1]
-      if (w >= itemWeight) {
-        const prevCellInclude = document.getElementById(`cell-${i - 1}-${w - itemWeight}`)
-        if (prevCellInclude) prevCellInclude.classList.add('involved-cell')
+    const { i, w } = solver.steps[currentStepIdx].cell
+    const currentCell = document.getElementById(`cell-${i}-${w}`)
+    
+    if (currentCell) {
+      currentCell.innerText = step.value
+      currentCell.classList.add('current-cell')
+      
+      // Підсвічуємо клітинки, з яких взято значення (якщо це не перший рядок)
+      if (i > 0) {
+        const prevCellExclude = document.getElementById(`cell-${i - 1}-${w}`)
+        if (prevCellExclude) prevCellExclude.classList.add('involved-cell')
+        
+        const itemWeight = solver.weights[i - 1]
+        if (w >= itemWeight) {
+          const prevCellInclude = document.getElementById(`cell-${i - 1}-${w - itemWeight}`)
+          if (prevCellInclude) prevCellInclude.classList.add('involved-cell')
+        }
       }
-    }
 
-    currentCell.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
+      currentCell.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'nearest' })
+    }
   }
 }
 
