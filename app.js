@@ -56,6 +56,9 @@ function startSimulation() {
   } else if (algo === 'greedy') {
     solver = new GreedySolver(W, wArr, vArr)
     elements.tableContainer.style.display = 'none'
+  } else if (algo === 'branch-bound') {
+    solver = new BranchAndBoundSolver(W, wArr, vArr)
+    elements.tableContainer.style.display = 'none'
   } else {
     solver = new RecursiveSolver(W, wArr, vArr)
     elements.tableContainer.style.display = 'block'
