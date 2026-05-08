@@ -1,4 +1,4 @@
-const elements = {
+export const elements = {
   capacity: document.getElementById('capacity'),
   weights: document.getElementById('weights'),
   values: document.getElementById('values'),
@@ -20,59 +20,7 @@ const elements = {
   algorithm: document.getElementById('algorithm'),
 }
 
-let solver = null
-let currentStepIdx = -1
-let isPlaying = false
-let playInterval = null
-
-function init() {
-  elements.btnStart.addEventListener('click', startSimulation)
-  elements.btnReset.addEventListener('click', resetSimulation)
-  elements.btnStep.addEventListener('click', nextStep)
-  elements.btnPlay.addEventListener('click', togglePlay)
-}
-
-function startSimulation() {
-  const W = parseInt(elements.capacity.value)
-  const wArr = elements.weights.value.split(',').map((x) => parseInt(x.trim()))
-  const vArr = elements.values.value.split(',').map((x) => parseInt(x.trim()))
-
-  if (isNaN(W) || wArr.some(isNaN) || vArr.some(isNaN) || wArr.length !== vArr.length) {
-    elements.inputError.innerText = 'Помилка у вхідних даних! Перевірте ваги та цінності.'
-    return
-  }
-  elements.inputError.innerText = ''
-  currentStepIdx = -1
-  renderInitialItems(wArr, vArr)
-
-  const algo = elements.algorithm.value
-  if (algo === 'brute-force') {
-    solver = new BruteForceSolver(W, wArr, vArr)
-    elements.tableContainer.style.display = 'none'
-  } else if (algo === 'dynamic-programming') {
-    solver = new DynamicProgrammingSolver(W, wArr, vArr)
-    elements.tableContainer.style.display = 'block'
-    renderTableStructure(W, wArr)
-  } else if (algo === 'greedy') {
-    solver = new GreedySolver(W, wArr, vArr)
-    elements.tableContainer.style.display = 'none'
-  } else if (algo === 'branch-bound') {
-    solver = new BranchAndBoundSolver(W, wArr, vArr)
-    elements.tableContainer.style.display = 'none'
-  } else {
-    solver = new RecursiveSolver(W, wArr, vArr)
-    elements.tableContainer.style.display = 'block'
-    renderTableStructure(W, wArr)
-  }
-
-  elements.btnStep.disabled = false
-  elements.btnPlay.disabled = false
-  elements.btnStart.disabled = true
-
-  elements.statusText.innerText = "Алгоритм ініціалізовано. Натисніть 'Крок' або 'Авто-гра'."
-}
-
-function renderInitialItems(weights, values) {
+export function renderInitialItems(weights, values) {
   elements.comboView.innerHTML = ''
   weights.forEach((w, i) => {
     const card = document.createElement('div')
@@ -89,7 +37,7 @@ function renderInitialItems(weights, values) {
   })
 }
 
-function renderTableStructure(W, weights) {
+export function renderTableStructure(W, weights) {
   let html = '<table><thead><tr><th>і / w</th>'
   for (let w = 0; w <= W; w++) html += `<th>${w}</th>`
   html += '</tr></thead><tbody>'
@@ -105,7 +53,7 @@ function renderTableStructure(W, weights) {
   elements.tableContainer.innerHTML = html
 }
 
-function updateStepUI() {
+export function updateStepUI(currentStepIdx, solver) {
   if (currentStepIdx < 0) return
 
   const step = solver.steps[currentStepIdx]
@@ -144,7 +92,8 @@ function updateStepUI() {
     }
   }
 
-  if (elements.algorithm.value === 'dynamic-programming' || elements.algorithm.value === 'recursive') {
+  const algo = elements.algorithm.value
+  if (algo === 'dynamic-programming' || algo === 'recursive') {
     const oldCurrent = document.querySelectorAll('td.current-cell, td.involved-cell')
     oldCurrent.forEach((c) => c.classList.remove('current-cell', 'involved-cell'))
 
@@ -171,36 +120,7 @@ function updateStepUI() {
   }
 }
 
-function nextStep() {
-  if (currentStepIdx < solver.steps.length - 1) {
-    currentStepIdx++
-    updateStepUI()
-  } else {
-    stopPlay()
-    elements.statusText.innerHTML = `<span style="color:var(--highlight)">Алгоритм завершено! Оптимальний результат знайдено.</span>`
-  }
-}
-
-function togglePlay() {
-  if (isPlaying) {
-    stopPlay()
-  } else {
-    isPlaying = true
-    elements.btnPlay.innerText = 'Пауза'
-    playInterval = setInterval(nextStep, elements.speed.value)
-  }
-}
-
-function stopPlay() {
-  isPlaying = false
-  elements.btnPlay.innerText = 'Авто-гра'
-  clearInterval(playInterval)
-}
-
-function resetSimulation() {
-  stopPlay()
-  solver = null
-  currentStepIdx = -1
+export function clearUI() {
   elements.comboView.innerHTML = ''
   elements.tableContainer.innerHTML = ''
   elements.btnStep.disabled = true
@@ -214,5 +134,3 @@ function resetSimulation() {
   elements.currWeight.innerText = '0 / 0'
   elements.statusText.innerText = "Готово. Натисніть 'Запустити алгоритм' для початку."
 }
-
-init()
